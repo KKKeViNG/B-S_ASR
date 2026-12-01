@@ -242,15 +242,25 @@ async function applySelectedModel() {
     const response = await selectModel(modelId);
     state.selectedModel = response.selected;
     updateModelSummary();
+    const downloaded = Boolean(response.model && response.model.downloaded);
 
-    if (response.model && response.model.downloaded) {
+    if (!downloaded) {
+      await downloadModelWeights(modelId);
+    }
+    await loadModels();
+
+    /* Set the final status AFTER loadModels(): updateModelSummary() inside it
+       would otherwise overwrite this confirmation within milliseconds, so the
+       user (and the e2e check) could never see it. */
+    if (downloaded) {
       el.modelStatus.textContent = `已切换到 ${response.model.display_name}，下一次识别时加载权重。`;
       setBadge(el.modelBadge, 'warn', `模型：${response.model.display_name} · 待加载`);
       setStatus('模型已切换');
     } else {
-      await downloadModelWeights(modelId);
+      el.modelStatus.textContent = `模型 ${modelId} 已就绪，可直接开始识别。`;
+      setBadge(el.modelBadge, 'ok', `模型已加载 · ${modelId}`);
+      setStatus('模型已就绪', 'ok');
     }
-    await loadModels();
   } catch (error) {
     showError(error);
     setStatus('模型切换失败', 'error');
