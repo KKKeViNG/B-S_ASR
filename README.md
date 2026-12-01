@@ -81,6 +81,10 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ## 4. 使用说明
 
+页面为单栏工作流（语言 → 模型 → 录音/上传 → 结果）加右侧会话状态栏，采用暖纸底、
+发丝级描边与单一深松绿点缀的淡色主题（录音中状态使用哑光陶土红），全部样式手写于
+`static/css/app.css`，无任何前端构建步骤或外部字体/图标依赖。
+
 ### 4.1 选择识别模型（可选）
 
 「识别模型」卡片列出本地支持的档位（`tiny / base / small / medium / large-v3-turbo / large-v3`），
@@ -328,7 +332,7 @@ app/
   schemas.py         Pydantic 响应模型
 static/
   index.html         单页界面
-  css/app.css        样式（无构建步骤）
+  css/app.css        淡色主题样式（暖纸底 + 松绿点缀，无构建步骤）
   js/app.js          页面状态机、模型切换、播放器/分段/导出
   js/recorder.js     MediaRecorder 录音、音量条、60 秒上限
   js/streaming.js    实时识别（AudioWorklet + WebSocket 流控）
