@@ -5,7 +5,7 @@
 - **完全本地推理**：不调用任何云端 ASR API，不使用浏览器 Web Speech API；模型准备完成后可在断网状态下识别。
 - **CPU 可用**：默认 `int8` + `cpu`，无需 NVIDIA GPU / CUDA。
 - **单条安装命令**：`python -m pip install -r requirements.txt`，无 Docker、Node.js、数据库等外部依赖。
-- **必做功能 F1–F5 全部实现**，并实现加分项 **F6 实时语音识别**（WebSocket + 音频分片）。
+- **必做功能 F1–F5 全部实现**，并实现 **F6 实时语音识别**（WebSocket + 音频分片）。
 - **模型可热切换**：页面内选择 `tiny / base / small / medium / large-v3-turbo`，带下载进度，无需重启服务。
 - **结果可播放、可导出**：识别结果附带分段与时间戳，音频播放器可点击跳转，支持导出 TXT / SRT / VTT。
 - **稳健性**：每请求推理超时（504）、可配置备用模型降级、统一错误体带 `stage` / `retryable`。
@@ -116,7 +116,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 页面「上传音频文件」卡片下有 **中文样本 / English sample** 两个按钮，直接点击即可体验完整识别链路，
 样本文件位于 `samples/`。
 
-### 4.5 实时识别（F6，加分项）
+### 4.5 实时识别（F6）
 
 切换到「实时识别」，点击 **开始实时识别** 后持续说话：
 
@@ -199,7 +199,7 @@ curl -s -X POST http://127.0.0.1:8000/api/transcribe ^
 | POST | `/api/models/select` | 选择并持久化模型（`{"model":"large-v3-turbo"}`） |
 | GET | `/api/models/{id}/download` | 下载/预热模型并以 SSE 推送进度 |
 | POST | `/api/subtitles` | 用分段生成 SRT / VTT / TXT（不重复推理） |
-| WS | `/ws/stream` | 实时识别（加分项） |
+| WS | `/ws/stream` | 实时识别（F6） |
 | GET | `/docs` | 自动生成的 OpenAPI 文档 |
 
 WebSocket 协议（详见 `app/streaming.py` 文档字符串）：
@@ -353,7 +353,7 @@ AGENTS.md            AI 编码代理的协作规范与不可违反约束
 
 ### 9.1 为什么选 faster-whisper + Whisper small
 
-- **中英文双语**：Whisper 多语种模型原生支持 zh/en，可显式指定语言，也支持自动检测（加分项）。
+- **中英文双语**：Whisper 多语种模型原生支持 zh/en，可显式指定语言，也支持自动检测。
 - **CPU 友好**：CTranslate2 int8 量化后 `small` 在普通笔记本 CPU 上约 **2.5–3× 实时**（10 秒音频约 3.5–4 秒）。
 - **纯 pip 依赖**：`ctranslate2`、`av`、`tokenizers` 均提供 Windows 预编译 wheel，无需自行编译或安装 ffmpeg。
 - **体积适中**：`small` 约 480 MB，`base`/`tiny` 更小，可用 `STT_MODEL_SIZE` 一键切换。
